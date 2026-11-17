@@ -3,13 +3,14 @@
 #include <vector>
 #include <cstdlib>
 #include <ctime>
+using namespace std;
 
-void printArray(const std::vector<float>& arr, const char* name) {
-    std::cout << name << ": ";
+void printArray(const vector<float>& arr, const char* name) {
+    cout << name << ": ";
     for (float val : arr) {
-        std::cout << val << " ";
+        cout << val << " ";
     }
-    std::cout << std::endl;
+    cout << endl;
 }
 
 int main() {
@@ -17,7 +18,7 @@ int main() {
     const int n = 12; // Размер массивов (кратен 4 для удобства SSE)
 
     // Создаем массивы (используем vector для удобства)
-    std::vector<float> A(n), B(n), C(n), Y(n);
+    vector<float> A(n), B(n), C(n), Y(n);
 
     // Заполняем массивы случайными числами от 0 до 10
     srand(static_cast<unsigned>(time(0)));
@@ -31,7 +32,7 @@ int main() {
     printArray(A, "Массив A");
     printArray(B, "Массив B");
     printArray(C, "Массив C");
-    std::cout << "------------------------" << std::endl;
+    cout << "------------------------" << endl;
 
     // --- Блок SSE вычислений ---
 
@@ -60,10 +61,10 @@ int main() {
     printArray(Y, "Массив Y (результат)");
 
     // Проверка правильности (скалярный расчет)
-    std::cout << "\nПроверка первых 4 элементов:" << std::endl;
+    cout << "\nПроверка первых 4 элементов:" << endl;
     for (int i = 0; i < 4; ++i) {
         float check = A[i] * B[i] + C[i];
-        std::cout << "Y[" << i << "] SSE: " << Y[i] << " | Обычный: " << check << std::endl;
+        cout << "Y[" << i << "] SSE: " << Y[i] << " | Обычный: " << check << endl;
     }
 
     return 0;
