@@ -1,71 +1,35 @@
-﻿#include <iostream>
-#include <immintrin.h> // Заголовочный файл для SSE/AVX
-#include <vector>
-#include <cstdlib>
-#include <ctime>
-using namespace std;
+﻿#include <stdio.h>
+#include <xmmintrin.h>   // SSE (float-операции)
 
-void printArray(const vector<float>& arr, const char* name) {
-    cout << name << ": ";
-    for (float val : arr) {
-        cout << val << " ";
-    }
-    cout << endl;
+void process_block(const float* A, const float* B, const float* C, float* Y) {
+    // 1. Загружаем по 4 float'а из каждого массива
+    __m128 vec_A = _mm_loadu_ps(A);   //Загружает 128 бит = 4 float'а из памяти по адресу A в регистр vec_A
+    __m128 vec_B = _mm_loadu_ps(B);   //Загружает 128 бит = 4 float'b из памяти по адресу B в регистр vec_B
+    __m128 vec_C = _mm_loadu_ps(C);   //Загружает 128 бит = 4 float'c из памяти по адресу C в регистр vec_C
+
+    // 2. Умножаем поэлементно: A * B
+    __m128 prod = _mm_mul_ps(vec_A, vec_B); //Поэлементно перемножает 4 пары float'ов:
+
+    // 3. Складываем с C: A * B + C
+    __m128 result = _mm_add_ps(prod, vec_C); //Поэлементно складывает
+    //result[i] = A[i] * B[i] + C[i]
+
+    // 4. Сохраняем результат
+    _mm_storeu_ps(Y, result);
 }
 
 int main() {
-    setlocale(LC_ALL, "Russian");
-    const int n = 12; // Размер массивов (кратен 4 для удобства SSE)
+    float A[4] = { 1.5f, 2.5f, 3.5f, 4.5f };
+    float B[4] = { 10.0f, 20.0f, 30.0f, 40.0f };
+    float C[4] = { 100.0f, 200.0f, 300.0f, 400.0f };
+    float Y[4];
 
-    // Создаем массивы (используем vector для удобства)
-    vector<float> A(n), B(n), C(n), Y(n);
+    process_block(A, B, C, Y);
 
-    // Заполняем массивы случайными числами от 0 до 10
-    srand(static_cast<unsigned>(time(0)));
-    for (int i = 0; i < n; ++i) {
-        A[i] = static_cast<float>(rand() % 100) / 10.0f;
-        B[i] = static_cast<float>(rand() % 100) / 10.0f;
-        C[i] = static_cast<float>(rand() % 100) / 10.0f;
+    printf("Y = A * B + C (float, SSE):\n");
+    for (int i = 0; i < 4; i++) {
+        printf("Y[%d] = %.2f * %.2f + %.2f = %.2f\n",
+            i, A[i], B[i], C[i], Y[i]);
     }
-
-    // Вывод исходных данных
-    printArray(A, "Массив A");
-    printArray(B, "Массив B");
-    printArray(C, "Массив C");
-    cout << "------------------------" << endl;
-
-    // --- Блок SSE вычислений ---
-
-    // Проходим по массивам с шагом 4 (так как SSE обрабатывает 4 float за раз)
-    for (int i = 0; i < n; i += 4) {
-        // 1. Загружаем по 4 элемента из массивов A, B и C в регистры xmm
-        // _mm_loadu_ps используется, если память не выровнена по 16 байт.
-        __m128 vec_A = _mm_loadu_ps(&A[i]);
-        __m128 vec_B = _mm_loadu_ps(&B[i]);
-        __m128 vec_C = _mm_loadu_ps(&C[i]);
-
-        // 2. Выполняем умножение: vec_A * vec_B
-        // Инструкция _mm_mul_ps выполняет 4 умножения параллельно
-        __m128 vec_mul = _mm_mul_ps(vec_A, vec_B);
-
-        // 3. Выполняем сложение: (A*B) + C
-        // Инструкция _mm_add_ps выполняет 4 сложения параллельно
-        __m128 vec_result = _mm_add_ps(vec_mul, vec_C);
-
-        // 4. Сохраняем результат обратно в массив Y
-        _mm_storeu_ps(&Y[i], vec_result);
-    }
-
-    // --- Конец блока SSE ---
-
-    printArray(Y, "Массив Y (результат)");
-
-    // Проверка правильности (скалярный расчет)
-    cout << "\nПроверка первых 4 элементов:" << endl;
-    for (int i = 0; i < 4; ++i) {
-        float check = A[i] * B[i] + C[i];
-        cout << "Y[" << i << "] SSE: " << Y[i] << " | Обычный: " << check << endl;
-    }
-
     return 0;
 }

@@ -1,2 +1,7 @@
+<<<<<<< HEAD
 PlatformToolSet=v142:VCToolArchitecture=Native32Bit:VCToolsVersion=14.29.30133:TargetPlatformVersion=10.0.19041.0:
 Debug|Win32|C:\Users\Lion120454#2\source\StudiesHUB\M2 Course\ВС\lab_3\|
+=======
+PlatformToolSet=v142:VCToolArchitecture=Native32Bit:VCToolsVersion=14.29.30133:TargetPlatformVersion=10.0.26100.0:
+Debug|Win32|C:\Users\dimaa\source\StudiesHUB\M2 Course\ВС\lab_3\|
+>>>>>>> 457d38d481bcbb3b8d6e7ab6cc2a1ecfa580faae
