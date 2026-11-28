@@ -10,6 +10,7 @@ void process_block(const float* A, const float* B, const float* C, float* Y) {
     // 2. Умножаем поэлементно: A * B
     __m128 prod = _mm_mul_ps(vec_A, vec_B); //Поэлементно перемножает 4 пары float'ов:
 
+
     // 3. Складываем с C: A * B + C
     __m128 result = _mm_add_ps(prod, vec_C); //Поэлементно складывает
     //result[i] = A[i] * B[i] + C[i]
